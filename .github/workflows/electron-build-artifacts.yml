@@ -1,0 +1,108 @@
+name: electron-build-artifacts
+
+# Builds the Electron app and uploads the installers as workflow artifacts, for testing.
+#
+# This workflow NEVER publishes anything: no GitHub release, no Snap Store, no Chocolatey,
+# no Sentry upload, no signing or notarization, and it uses no repository secrets.
+# Builds are unsigned. Download the artifacts from the workflow run summary page.
+
+on:
+  workflow_dispatch:
+    inputs:
+      node_version:
+        description: "Node.js version to use"
+        default: "24.x"
+        type: string
+      include_macos:
+        description: "Also build for macOS (unsigned; macOS hosted runners may be unavailable)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  electron:
+    name: electron (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.include_macos && '[{"os":"ubuntu-latest","builder_args":"--linux AppImage deb"},{"os":"windows-latest","builder_args":"--win"},{"os":"macos-latest","builder_args":"--mac"}]' || '[{"os":"ubuntu-latest","builder_args":"--linux AppImage deb"},{"os":"windows-latest","builder_args":"--win"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594 # v2.16.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - name: Use Node.js ${{ inputs.node_version }} on ${{ matrix.os }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: "pnpm"
+      - run: pnpm i --frozen-lockfile
+      - uses: nick-invision/retry@14672906e672a08bd6eeb15720e9ed3ce869cdd4 # v2.9.0
+        with:
+          timeout_minutes: 20
+          max_attempts: 3
+          command: pnpm build:ci
+
+      # Update .npmrc file to support electron builder
+      # https://www.electron.build/#note-for-pnpm
+      - uses: nodef/npm-config.action@d886ec78e341a72863181caf1c2d3c10b6a776d2 # v1.0.0
+        with:
+          path: .npmrc # Path to the .npmrc file
+          reset: false
+          entries: |- # Entries to add
+            node-linker = hoisted
+      # install node_modules again with new configuration (required by electron-builder)
+      - run: pnpm i --frozen-lockfile
+      - run: pnpm deploy --filter=altair out/elx-files
+      # electron-builder's pnpm collector finds no dependencies in the deployed
+      # (hoisted, lockfile-less) directory; use the npm collector instead.
+      - run: npm pkg set packageManager=npm@10.9.0
+        working-directory: out/elx-files
+
+      - name: Build Electron app (no publish)
+        uses: paneron/action-electron-builder@14b133702d1b2e9749912051c43ed62b4afe56c8 # v1.8.1
+        with:
+          # Required input of the action; read-only token, only used by electron-builder for
+          # API calls it makes when publishing, which is disabled below.
+          github_token: ${{ github.token }}
+          package_root: out/elx-files/
+          skip_build: true
+          skip_package_manager_install: true
+          args: --publish never --config electron-builder.config.ts ${{ matrix.builder_args }}
+          max_attempts: 3
+          package_manager: pnpm
+        env:
+          # electron-builder.config.ts only enables any publish target when PUBLISH=true.
+          PUBLISH: "false"
+          PRODUCTION: "false"
+          # Unsigned builds: never look for a signing identity. Notarization is skipped by
+          # scripts/notarize.js because no Apple credentials are provided.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload Electron builds
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: electron-build-${{ matrix.os }}
+          path: |
+            out/elx-files/out/*.AppImage
+            out/elx-files/out/*.deb
+            out/elx-files/out/*.exe
+            out/elx-files/out/*.dmg
+            out/elx-files/out/*.zip
+          if-no-files-found: error
+          retention-days: 7

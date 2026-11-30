@@ -1,7 +1,9 @@
 # Disabled workflows
 
 These workflows are intentionally disabled (GitHub only reads `.github/workflows/`).
-Only validation (`main.yml` → `_tests.yml`: build + tests) is active.
+Only validation (`main.yml` → `_tests.yml`: build + tests) is active, plus the manual-only
+`electron-build-artifacts.yml`, which uploads unsigned Electron builds as workflow artifacts and
+never publishes.
 
 Disabled: npm / Electron / Tauri / Docker publishing, site and docs deploys,
 the experimental release, and the security scans (CodeQL, dependency review,
