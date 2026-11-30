@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { SortByOptions } from 'altair-graphql-core/build/types/state/collection.interfaces';
 import { GraphQLSchema, GraphQLArgument, GraphQLField } from 'graphql';
+import { getDefaultValue } from '../../../services/gql/default-value';
 
 @Component({
   selector: 'app-doc-viewer-field',
@@ -42,7 +43,7 @@ export class DocViewerFieldComponent {
       return;
     }
 
-    return gqlSchema.getType(this.cleanName(data.type.inspect()));
+    return gqlSchema.getType(this.cleanName(data.type.toString()));
   });
 
   cleanName(name: string) {
@@ -86,8 +87,9 @@ export class DocViewerFieldComponent {
   }
 
   getDefaultValue(arg: GraphQLArgument) {
-    if (typeof arg.defaultValue !== 'undefined') {
-      return JSON.stringify(arg.defaultValue);
+    const defaultValue = getDefaultValue(arg, arg.type);
+    if (typeof defaultValue !== 'undefined') {
+      return JSON.stringify(defaultValue);
     }
     return;
   }

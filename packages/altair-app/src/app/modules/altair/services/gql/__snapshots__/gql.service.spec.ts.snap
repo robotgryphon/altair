@@ -38,6 +38,7 @@ exports[`GqlService > .fillAllFields() > should return query with fields filled 
 
 exports[`GqlService > .getIntrospectionSchema() > should return schema for introspection data 1`] = `
 GraphQLSchema {
+  "__kind": Symbol(Schema),
   "__validationErrors": undefined,
   "_directives": [
     "@cacheControl",
@@ -48,7 +49,7 @@ GraphQLSchema {
   "_implementationsMap": {},
   "_mutationType": "Mutation",
   "_queryType": "Query",
-  "_subTypeMap": {},
+  "_subTypeMap": Map {},
   "_subscriptionType": "Subscription",
   "_typeMap": {
     "Boolean": "Boolean",
@@ -74,10 +75,11 @@ GraphQLSchema {
     "__Type": "__Type",
     "__TypeKind": "__TypeKind",
   },
+  "assumeValid": false,
   "astNode": undefined,
   "description": undefined,
-  "extensionASTNodes": undefined,
-  "extensions": undefined,
+  "extensionASTNodes": [],
+  "extensions": {},
 }
 `;
 
@@ -85,7 +87,8 @@ exports[`GqlService > .parseQuery() > should return GraphQL document 1`] = `
 {
   "definitions": [
     {
-      "directives": [],
+      "description": undefined,
+      "directives": undefined,
       "kind": "OperationDefinition",
       "loc": {
         "end": 42,
@@ -102,8 +105,8 @@ exports[`GqlService > .parseQuery() > should return GraphQL document 1`] = `
         "selections": [
           {
             "alias": undefined,
-            "arguments": [],
-            "directives": [],
+            "arguments": undefined,
+            "directives": undefined,
             "kind": "Field",
             "loc": {
               "end": 32,
@@ -121,7 +124,7 @@ exports[`GqlService > .parseQuery() > should return GraphQL document 1`] = `
           },
         ],
       },
-      "variableDefinitions": [],
+      "variableDefinitions": undefined,
     },
   ],
   "kind": "Document",
@@ -153,8 +156,7 @@ fragment GOTHouseFields on GOTHouse {
   titles
   seats
   words
-}
-"
+}"
 `;
 
 exports[`GqlService > .refactorQuery() > should return edited query with generated name 2`] = `

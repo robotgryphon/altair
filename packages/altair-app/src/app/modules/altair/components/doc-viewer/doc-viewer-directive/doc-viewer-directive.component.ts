@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { GraphQLSchema, GraphQLDirective, GraphQLArgument } from 'graphql';
+import { getDefaultValue } from '../../../services/gql/default-value';
 
 @Component({
   selector: 'app-doc-viewer-directive',
@@ -26,8 +27,9 @@ export class DocViewerDirectiveComponent {
   }
 
   getDefaultValue(arg: GraphQLArgument) {
-    if (typeof arg.defaultValue !== 'undefined') {
-      return JSON.stringify(arg.defaultValue);
+    const defaultValue = getDefaultValue(arg, arg.type);
+    if (typeof defaultValue !== 'undefined') {
+      return JSON.stringify(defaultValue);
     }
     return;
   }
