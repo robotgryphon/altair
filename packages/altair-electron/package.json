@@ -53,6 +53,7 @@
     "electron": "catalog:",
     "electron-builder": "26.17.0",
     "electron-builder-notarize": "^1.5.2",
+    "electron-builder-squirrel-windows": "26.17.0",
     "electron-chromedriver": "^14.0.0",
     "electron-reloader": "^1.2.3",
     "electron-vite": "^5.0.0",
