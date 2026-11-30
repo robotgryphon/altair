@@ -6,9 +6,9 @@
  *
  */
 
-import invariant from 'graphql/jsutils/invariant';
-import keyMap from 'graphql/jsutils/keyMap';
-import keyValMap from 'graphql/jsutils/keyValMap';
+import { invariant } from 'graphql/jsutils/invariant';
+import { keyMap } from 'graphql/jsutils/keyMap';
+import { keyValMap } from 'graphql/jsutils/keyValMap';
 import { valueFromAST } from 'graphql/utilities/valueFromAST';
 import { parseValue } from 'graphql/language/parser';
 import { GraphQLSchema, GraphQLSchemaValidationOptions } from 'graphql/type/schema';
