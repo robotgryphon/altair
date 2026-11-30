@@ -2,8 +2,8 @@
 
 These workflows are intentionally disabled (GitHub only reads `.github/workflows/`).
 Only validation (`main.yml` → `_tests.yml`: build + tests) is active, plus the manual-only
-`electron-build-artifacts.yml`, which uploads unsigned Electron builds as workflow artifacts and
-never publishes.
+`electron-build-artifacts.yml`, which uploads unsigned Electron builds as workflow artifacts and can
+optionally (create_release input, off by default) tag the commit and create a GitHub release.
 
 Disabled: npm / Electron / Tauri / Docker publishing, site and docs deploys,
 the experimental release, and the security scans (CodeQL, dependency review,
