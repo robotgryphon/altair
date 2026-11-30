@@ -5,7 +5,7 @@ import { resolvers, typeDefs } from './schema';
 import { useDeferStream } from '@graphql-yoga/plugin-defer-stream';
 import { useGraphQLSSE } from '@graphql-yoga/plugin-graphql-sse';
 import { useApolloTracing } from '@envelop/apollo-tracing';
-import { useServer } from 'graphql-ws/lib/use/ws';
+import { useServer } from 'graphql-ws/use/ws';
 import { WebSocketServer } from 'ws';
 
 export const yogaMain = async () => {
@@ -45,20 +45,20 @@ export const yogaMain = async () => {
     {
       execute: (args: any) => args.rootValue.execute(args),
       subscribe: (args: any) => args.rootValue.subscribe(args),
-      onSubscribe: async (ctx, msg) => {
+      onSubscribe: async (ctx, _id, payload) => {
         const { schema, execute, subscribe, contextFactory, parse, validate } =
           yoga.getEnveloped({
             ...ctx,
             req: ctx.extra.request,
             socket: ctx.extra.socket,
-            params: msg.payload,
+            params: payload,
           });
 
         const args = {
           schema,
-          operationName: msg.payload.operationName,
-          document: parse(msg.payload.query),
-          variableValues: msg.payload.variables,
+          operationName: payload.operationName,
+          document: parse(payload.query),
+          variableValues: payload.variables,
           contextValue: await contextFactory(),
           rootValue: {
             execute,
