@@ -11,7 +11,7 @@
     "plugin:serve": "pnpm build && npx http-server ./ -c-1 -p 8002 --cors"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.104.3",
+    "@tanstack/react-query": "^5.108.4",
     "altair-graphql-core": "workspace:*",
     "classnames": "^2.5.1",
     "lucide-react": "^0.408.0",
@@ -23,13 +23,13 @@
     "react-tooltip": "^5.30.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
-    "eslint": "^8.57.0",
+    "eslint": "^8.57.1",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.26",
     "typescript": "catalog:",

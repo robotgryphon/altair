@@ -4,6 +4,7 @@ import {
   GraphQLInputType,
   isEnumType,
   isLeafType,
+  isNamedType,
   isListType,
   isNullableType,
   isSpecifiedScalarType,
@@ -14,6 +15,7 @@ import {
   JSONSchema7Type,
   JSONSchema7TypeName,
 } from 'json-schema';
+import { getDefaultValue } from '../../services/gql/default-value';
 
 /**
  * Maximum depth to traverse the GraphQL type tree for variable type resolution.
@@ -91,7 +93,9 @@ export const graphqlInputTypeToJsonSchemaType = (
       {
         type: 'array',
         items: graphqlInputTypeToJsonSchemaType(type.ofType, depth + 1),
-        description: type.ofType?.description ?? undefined,
+        description: isNamedType(type.ofType)
+          ? type.ofType.description ?? undefined
+          : undefined,
         default: defaultValue,
       },
       isNullableType(originalType)
@@ -107,7 +111,7 @@ export const graphqlInputTypeToJsonSchemaType = (
           acc[key] = graphqlInputTypeToJsonSchemaType(
             field.type,
             depth + 1,
-            field.defaultValue
+            getDefaultValue(field, field.type) as JSONSchema7Type | undefined
           );
           return acc;
         },

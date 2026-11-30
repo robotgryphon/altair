@@ -14,6 +14,7 @@ import {
   isInterfaceType,
 } from 'graphql';
 import { RelatedOperation, ParentTypeInfo } from '../models';
+import { getDefaultValue } from '../../../services/gql/default-value';
 
 @Component({
   selector: 'app-doc-viewer-type',
@@ -135,8 +136,9 @@ export class DocViewerTypeComponent {
   }
 
   getDefaultValue(arg: GraphQLArgument) {
-    if (typeof arg.defaultValue !== 'undefined') {
-      return JSON.stringify(arg.defaultValue);
+    const defaultValue = getDefaultValue(arg, arg.type);
+    if (typeof defaultValue !== 'undefined') {
+      return JSON.stringify(defaultValue);
     }
     return;
   }

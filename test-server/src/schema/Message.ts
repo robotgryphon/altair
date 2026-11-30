@@ -35,7 +35,7 @@ export const resolvers = {
   Subscription: {
     messageAdded: {
       subscribe() {
-        return pubsub.asyncIterator('MESSAGE_ADDED');
+        return pubsub.asyncIterableIterator('MESSAGE_ADDED');
       },
     },
   },

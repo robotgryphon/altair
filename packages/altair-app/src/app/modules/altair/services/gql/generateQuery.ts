@@ -29,6 +29,7 @@ import {
   SelectionSetNode,
   ValueNode,
 } from 'graphql';
+import { getDefaultValue } from './default-value';
 import { Maybe } from 'graphql/jsutils/Maybe';
 import { getTypeName } from './helpers';
 import { prettify } from './prettifier';
@@ -60,7 +61,7 @@ export const generateQuery = async (
     maxDepth,
     currentDepth: 0,
   });
-  const selectionSet = {
+  const selectionSet: SelectionSetNode = {
     kind: Kind.SELECTION_SET,
     // start building actual content here
     selections: [selectionNode],
@@ -191,7 +192,7 @@ export const buildSelectionNode = (
         kind: Kind.NAME,
         value: arg.name,
       },
-      value: buildDefaultArgumentValueNode(arg.type, arg.defaultValue),
+      value: buildDefaultArgumentValueNode(arg.type, getDefaultValue(arg, arg.type)),
     };
   });
 
@@ -209,7 +210,8 @@ export const buildSelectionNode = (
     },
     arguments: argumentsNodes,
     directives: [],
-    selectionSet,
+    // graphql >=16 prints an empty selection set as `{}`, so only attach non-empty ones
+    selectionSet: selectionSet.selections.length ? selectionSet : undefined,
   } as const;
 
   return { node, metas: [{ hasArgs: !!argumentsNodes.length }, ...metas] };

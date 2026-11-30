@@ -19,6 +19,7 @@ import {
   OperationDefinitionNode,
   IntrospectionQuery,
   SelectionSetNode,
+  FieldNode,
 } from 'graphql';
 import { ContextToken } from 'graphql-language-service';
 import compress from 'graphql-query-compress';
@@ -107,7 +108,7 @@ const createTypeRefSelectionSet = (depth: number): SelectionSetNode => ({
             kind: Kind.FIELD,
             name: { kind: Kind.NAME, value: 'ofType' },
             selectionSet: createTypeRefSelectionSet(depth - 1),
-          },
+          } as FieldNode,
         ]
       : []),
   ],

@@ -109,7 +109,7 @@ export const fillAllFields = (
           debug.log(node, typeInfo, typeInfo.getType(), cursor, token, maxDepth);
           const { selectionSet } = buildSelectionSet(fieldType, { maxDepth });
           const indent = getIndentation(query, node.loc.start);
-          if (selectionSet) {
+          if (selectionSet.selections.length) {
             insertions.push({
               index: node.loc.end,
               string: ' ' + print(selectionSet).replace(/\n/g, '\n' + indent),
