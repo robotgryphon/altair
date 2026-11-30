@@ -2,9 +2,12 @@ name: electron-build-artifacts
 
 # Builds the Electron app and uploads the installers as workflow artifacts, for testing.
 #
-# This workflow NEVER publishes anything: no GitHub release, no Snap Store, no Chocolatey,
-# no Sentry upload, no signing or notarization, and it uses no repository secrets.
-# Builds are unsigned. Download the artifacts from the workflow run summary page.
+# By default nothing is published. Optionally (create_release input), after all builds succeed,
+# a separate job tags the commit and creates a GitHub release with the built installers attached.
+#
+# Never published by this workflow: Snap Store, Chocolatey, Sentry. Builds are unsigned (no
+# signing or notarization), and electron-builder itself always runs with --publish never.
+# Release creation uses only the built-in GITHUB_TOKEN; no repository secrets are used.
 
 on:
   workflow_dispatch:
@@ -15,6 +18,26 @@ on:
         type: string
       include_macos:
         description: "Also build for macOS (unsigned; macOS hosted runners may be unavailable)"
+        required: false
+        default: false
+        type: boolean
+      create_release:
+        description: "After building, tag this commit and create a GitHub release with the installers"
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: "Tag for the release (only if create_release). Empty = v<VERSION>-build.<run number>"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark the release as a pre-release (only if create_release)"
+        required: false
+        default: true
+        type: boolean
+      draft:
+        description: "Create the release as a draft (only if create_release)"
         required: false
         default: false
         type: boolean
@@ -106,3 +129,86 @@ jobs:
             out/elx-files/out/*.zip
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    name: tag and create release
+    needs: electron
+    if: ${{ inputs.create_release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the tag and the release
+      actions: read # download this run's artifacts
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594 # v2.16.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          TAG="$INPUT_TAG"
+          if [ -z "$TAG" ]; then
+            TAG="v$(tr -d '[:space:]' < VERSION)-build.${RUN_NUMBER}"
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "Invalid tag name: $TAG" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release tag: $TAG"
+
+      - name: Refuse to overwrite an existing tag or release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "A release for $TAG already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+
+      - name: Download built installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: gh run download "$RUN_ID" --repo "$REPO" --pattern 'electron-build-*' --dir release-assets
+
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+          mapfile -t FILES < <(find release-assets -type f | sort)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No build artifacts found to attach." >&2
+            exit 1
+          fi
+          echo "Attaching:"
+          printf '  %s\n' "${FILES[@]}"
+          ARGS=(--repo "$REPO" --target "$TARGET_SHA" --title "$TAG" --generate-notes)
+          if [ "$PRERELEASE" = "true" ]; then ARGS+=(--prerelease); fi
+          if [ "$DRAFT" = "true" ]; then ARGS+=(--draft); fi
+          # --target makes GitHub create the tag at this exact commit (the tag does not exist yet).
+          gh release create "$TAG" "${ARGS[@]}" "${FILES[@]}"
