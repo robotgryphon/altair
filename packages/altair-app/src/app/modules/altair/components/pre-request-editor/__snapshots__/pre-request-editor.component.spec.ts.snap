@@ -3,7 +3,7 @@
 exports[`PreRequestEditorComponent > should render correctly 1`] = `
 <div
   id="root1"
-  ng-version="20.3.34"
+  ng-version="20.3.35"
 >
   <div
     class="request-script-editor"

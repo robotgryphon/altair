@@ -11,7 +11,7 @@ import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client/core';
 import { simpleResponseObserver } from '../utils';
 
 export class AppSyncRequestHandler implements GraphQLRequestHandler {
-  subscription?: ZenObservable.Subscription;
+  subscription?: { closed: boolean; unsubscribe(): void };
 
   /**
   {
