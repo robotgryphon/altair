@@ -20,11 +20,21 @@ export function docsReducer(
     case docs.TOGGLE_DOCS_VIEW:
       return Object.assign({}, state, { showDocs: !state.showDocs });
     case docs.START_LOADING_DOCS:
-      return Object.assign({}, state, { isLoading: true });
+      return Object.assign({}, state, {
+        isLoading: true,
+        introspectionError: undefined,
+      });
     case docs.STOP_LOADING_DOCS:
       return Object.assign({}, state, { isLoading: false });
     case docs.SET_DOC_VIEW:
       return { ...state, docView: action.payload.docView };
+    case docs.SET_DOCS_ERROR:
+      return {
+        ...state,
+        introspectionError: action.payload
+          ? { ...action.payload, at: Date.now() }
+          : undefined,
+      };
     default:
       return state;
   }

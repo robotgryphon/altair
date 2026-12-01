@@ -25,8 +25,16 @@ export type DocView =
   | RootDocView
   | SearchDocView;
 
+export interface DocsIntrospectionError {
+  message: string;
+  /** URLs that were attempted when loading the schema */
+  urls: string[];
+  at: number;
+}
+
 export interface DocsState {
   showDocs: boolean;
   isLoading: boolean;
+  introspectionError?: DocsIntrospectionError;
   docView: DocView;
 }
