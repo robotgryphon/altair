@@ -536,6 +536,16 @@ export class QueryEffects {
           );
         }
 
+        if (data.payload) {
+          return observableOf(
+            new docsAction.SetDocsErrorAction(data.windowId, {
+              message:
+                'The introspection response could not be converted into a valid schema.',
+              urls: [],
+            })
+          );
+        }
+
         return EMPTY;
       })
     );
@@ -604,6 +614,27 @@ export class QueryEffects {
     { dispatch: false }
   );
 
+  private getErrorMessage(err: unknown): string {
+    if (typeof err === 'string') {
+      return err;
+    }
+    if (err && typeof err === 'object') {
+      const e = err as { message?: unknown; error?: unknown; status?: unknown };
+      if (typeof e.message === 'string' && e.message) {
+        return e.message;
+      }
+      if (e.error) {
+        return this.getErrorMessage(e.error);
+      }
+      try {
+        return JSON.stringify(err);
+      } catch {
+        // ignore
+      }
+    }
+    return 'Unknown error';
+  }
+
   getIntrospectionForUrl$ = createEffect(
     () => {
       return this.actions$.pipe(
@@ -637,6 +668,12 @@ export class QueryEffects {
           ]).pipe(
             mergeMap(([response, transformedData, handler]) => {
               if (!handler) {
+                this.store.dispatch(
+                  new docsAction.SetDocsErrorAction(response.windowId, {
+                    message: 'No request handler is available for this window.',
+                    urls: [],
+                  })
+                );
                 return EMPTY;
               }
               if (!response.data) {
@@ -650,6 +687,12 @@ export class QueryEffects {
                 );
 
               if (!url) {
+                this.store.dispatch(
+                  new docsAction.SetDocsErrorAction(response.windowId, {
+                    message: 'No URL is set, so there is no schema to load.',
+                    urls: [],
+                  })
+                );
                 return EMPTY;
               }
 
@@ -707,6 +750,12 @@ export class QueryEffects {
                     ) => {
                       this.store.dispatch(
                         new docsAction.StopLoadingDocsAction(response.windowId)
+                      );
+                      this.store.dispatch(
+                        new docsAction.SetDocsErrorAction(response.windowId, {
+                          message: this.getErrorMessage(err),
+                          urls: [url],
+                        })
                       );
                       let allowsIntrospection = true;
                       if (typeof err === 'object') {
@@ -786,6 +835,13 @@ export class QueryEffects {
 
                     if (!introspectionData) {
                       this.store.dispatch(
+                        new docsAction.SetDocsErrorAction(response.windowId, {
+                          message:
+                            'The server responded, but the response did not contain any introspection data.',
+                          urls: [url],
+                        })
+                      );
+                      this.store.dispatch(
                         new gqlSchemaActions.SetIntrospectionAction(
                           introspectionData,
                           response.windowId
@@ -818,6 +874,12 @@ export class QueryEffects {
                   }),
                   catchError((error: UnknownError) => {
                     debug.error(error);
+                    this.store.dispatch(
+                      new docsAction.SetDocsErrorAction(response.windowId, {
+                        message: this.getErrorMessage(error),
+                        urls: [url],
+                      })
+                    );
                     this.notifyService.errorWithError(
                       error,
                       'Error getting the introspection results.'

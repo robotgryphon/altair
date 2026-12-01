@@ -16,3 +16,7 @@ export const selectDocsLoading = createSelector(
   getDocsState,
   (state) => state.isLoading
 );
+export const selectDocsError = createSelector(
+  getDocsState,
+  (state) => state.introspectionError
+);

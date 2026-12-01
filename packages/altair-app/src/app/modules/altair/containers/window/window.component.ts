@@ -56,7 +56,10 @@ import { PostrequestState } from 'altair-graphql-core/build/types/state/postrequ
 import { LayoutState } from 'altair-graphql-core/build/types/state/layout.interfaces';
 import { History } from 'altair-graphql-core/build/types/state/history.interfaces';
 import { RootState } from 'altair-graphql-core/build/types/state/state.interfaces';
-import { DocView } from 'altair-graphql-core/build/types/state/docs.interfaces';
+import {
+  DocsIntrospectionError,
+  DocView,
+} from 'altair-graphql-core/build/types/state/docs.interfaces';
 import { PerWindowState } from 'altair-graphql-core/build/types/state/per-window.interfaces';
 import { AltairUiAction } from 'altair-graphql-core/build/plugin/ui-action';
 import { AltairPanel } from 'altair-graphql-core/build/plugin/panel';
@@ -88,6 +91,7 @@ export class WindowComponent implements OnInit {
   showDocs$: Observable<boolean>;
   docView$: Observable<any>;
   docsIsLoading$: Observable<boolean>;
+  docsError$: Observable<DocsIntrospectionError | undefined>;
   headers$: Observable<HeaderState>;
   variables$: Observable<VariableState>;
   introspection$: Observable<any>;
@@ -201,6 +205,7 @@ export class WindowComponent implements OnInit {
     this.showDocs$ = this.windowState$.pipe(select(fromRoot.selectShowDocs));
     this.docView$ = this.windowState$.pipe(select(fromRoot.selectDocView));
     this.docsIsLoading$ = this.windowState$.pipe(select(fromRoot.selectDocsLoading));
+    this.docsError$ = this.windowState$.pipe(select(fromRoot.selectDocsError));
     this.headers$ = this.windowState$.pipe(select(fromRoot.getHeaders));
     this.variables$ = this.windowState$.pipe(select(fromRoot.getVariables));
     this.introspection$ = this.windowState$.pipe(select(fromRoot.getIntrospection));

@@ -144,6 +144,24 @@
       </div>
     }
     <div class="doc-viewer-items">
+      @if (!isLoading() && error(); as error) {
+        <div class="doc-viewer-error" role="alert">
+          <div class="doc-viewer-section-title">
+            {{ 'DOCS_LOAD_ERROR_TITLE' | translate }}
+          </div>
+          <div class="doc-viewer-error__message">{{ error.message }}</div>
+          @if (error.urls.length) {
+            <div class="doc-viewer-error__urls-label">
+              {{ 'DOCS_LOAD_ERROR_URLS' | translate }}:
+            </div>
+            <ul class="doc-viewer-error__urls">
+              @for (url of error.urls; track $index) {
+                <li>{{ url }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
       @if (gqlSchema()) {
         <div>
           @switch (docView.view) {

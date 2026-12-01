@@ -24,7 +24,10 @@ import {
 } from '../models';
 import { GqlService } from '../../../services';
 import getRootTypes from '../../../utils/get-root-types';
-import { DocView } from 'altair-graphql-core/build/types/state/docs.interfaces';
+import {
+  DocsIntrospectionError,
+  DocView,
+} from 'altair-graphql-core/build/types/state/docs.interfaces';
 import { getDocUtilsWorkerAsyncClass } from './worker-helper';
 import { SortByOptions } from 'altair-graphql-core/build/types/state/collection.interfaces';
 import { DEFAULT_OPTIONS } from 'altair-graphql-core/build/config/defaults';
@@ -43,6 +46,7 @@ export class DocViewerComponent {
   readonly allowIntrospection = input(true);
   readonly hideDeprecatedDocItems = input(false);
   readonly isLoading = input(false);
+  readonly error = input<DocsIntrospectionError | null>();
   readonly addQueryDepthLimit = input<number>(DEFAULT_OPTIONS.ADD_QUERY_DEPTH_LIMIT);
   readonly tabSize = input<number>(DEFAULT_OPTIONS.TAB_SIZE);
   readonly docView = input<DocView>({ view: 'root' });
