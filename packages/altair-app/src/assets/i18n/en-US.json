@@ -57,6 +57,8 @@
   "DOCS_USED_IN_OPERATIONS_TEXT": "Used in Operations",
   "DOCS_USED_IN_TYPES_TEXT": "Used in Types",
   "DOCS_LAST_UPDATED": "Last updated",
+  "DOCS_LOAD_ERROR_TITLE": "Could not load the schema",
+  "DOCS_LOAD_ERROR_URLS": "URLs attempted",
   "QUERY_RESULT_TAB": "Result",
   "REQUEST_SCRIPT_LOGS_TAB": "Logs",
   "SUBSCRIPTION_RESULT_TAB": "Subscription result",

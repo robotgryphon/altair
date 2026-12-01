@@ -96,6 +96,7 @@
             [allowIntrospection]="allowIntrospection$ | async"
             [ngClass]="{ 'hide-doc': (showDocs$ | async) !== true }"
             [isLoading]="docsIsLoading$ | async"
+            [error]="docsError$ | async"
             [addQueryDepthLimit]="addQueryDepthLimit$ | async"
             [hideDeprecatedDocItems]="hideDeprecatedDocItems$ | async"
             [tabSize]="tabSize$ | async"
